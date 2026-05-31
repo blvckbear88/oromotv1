@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link id="faviconLink" rel="icon" type="image/png" href="./img/tomoro-logo.png">
+  <title id="docTitle">Tomoro - Diskon 50% 🍵</title>
+
+  <!-- Boot tema: default LIGHT; pakai DARK hanya jika pernah disimpan -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('theme'); // 'dark' | 'light' | null
+        var isDark = saved === 'dark';
+        if (isDark) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS external -->
+  <link rel="stylesheet" href="./tomorostyles.css">
+</head>
+
+<body>
+  <div class="page-shell">
+    <!-- HEADER -->
+    <header id="mainHeader">
+      <div class="header-top-row">
+        <h1 class="brand">
+          <img src="./img/tomoro-logo.png" alt="Tomoro" class="brand-logo" />
+          <span>Tomoro <span class="badge">Diskon 50%</span></span>
+        </h1>
+        <button id="themeToggle" type="button" class="theme-toggle" aria-label="Ganti tema" aria-pressed="false">
+          <span class="sun">☀️</span>
+          <span class="moon">🌙</span>
+          <span class="thumb"></span>
+        </button>
+      </div>
+
+      <div class="header-sub">Pesan menu favorit Kamu, Dengan promo 50% Disini!</div>
+
+      <div class="notice-card" id="noteCard">
+        <ul class="notice-list">
+          <li><span class="notice-label">Promo & Diskon</span><span>Harga mengikuti API outlet Tomoro yang dipilih. Promo <b>Beli 2 Lebih Hemat ☕</b> tetap dari web dan hanya memakai item yang tersedia.</span>
+          <li><span class="notice-label">Varian Minuman</span><span>Pilihan menu, gambar, dan stok mengikuti outlet Tomoro yang customer pilih di awal.</span>
+          <li><span class="notice-label">Pickup/Delivery</span><span>Tersedia <b>Pickup</b> dan <b>Delivery</b>. Untuk delivery, ongkir menyesuaikan lokasi tujuan.</span>
+          <li><span class="notice-label">Info Harga</span><span>Harga menu memakai rumus API x 50% + margin. Biaya admin Rp 1.000 tetap tampil di ringkasan.</span>
+        </ul>
+
+        <div class="notice-fee"><span>Biaya Admin</span><strong>Rp 1.000</strong></div>
+
+        <!-- Tombol Tutorial -->
+        <button id="btnTutorial" type="button" class="tutorial-btn" aria-label="Lihat Tutorial Pemesanan">
+          <span class="tutorial-left">
+            <span class="tutorial-eye">👁️</span>
+            <span>Lihat Tutorial Pemesanan</span>
+          </span>
+          <span class="tutorial-chevron">▾</span>
+        </button>
+      </div>
+
+      <div class="search-row">
+        <input id="search" class="search" type="search" placeholder="Search menu..." />
+      </div>
+      <div class="chips" id="chips"></div>
+    </header>
+
+    <main class="container gf-main">
+
+      <!-- SCREEN 1: KATALOG -->
+      <div id="screenCatalog" class="gf-screen is-active">
+        <section id="catalog" class="catalog">
+          <section id="promoB1G1Section" class="promo-combo-section" aria-label="Promo Beli 2 Lebih Hemat"></section>
+          <div id="menu"></div>
+        </section>
+      </div>
+
+      <!-- SCREEN 1.5: DETAIL PRODUK (MODAL) -->
+      <div id="detailModal" class="gf-modal" aria-hidden="true">
+        <div class="gf-modal__overlay" data-close="1"></div>
+
+        <div class="gf-modal__card" role="dialog" aria-modal="true" aria-labelledby="detailHeaderTitle">
+          <div id="screenDetail" class="gf-screen">
+
+            <div class="detail-header">
+              <div class="detail-title-wrap">
+                <strong id="detailHeaderTitle">Detail Produk</strong>
+                <span>Atur opsi minuman sebelum tambah ke keranjang</span>
+              </div>
+
+              <button id="detailClose" class="detail-x" type="button" aria-label="Tutup">✕</button>
+            </div>
+
+            <div class="gf-modal__body">
+              <div class="detail-card" id="detailCard">
+                <div class="detail-hero">
+                  <div class="imgwrap">
+                    <img id="detailImg" src="./img/tomoro-logo.png" alt="Produk">
+                  </div>
+
+                  <div class="detail-name" id="detailName">-</div>
+                  <p class="detail-desc" id="detailDesc">-</p>
+
+                  <div class="detail-price">
+                    <span class="old" id="detailOld" style="display:none">Rp 0</span>
+                    <span class="now" id="detailNow">Rp 0</span>
+                  </div>
+                </div>
+
+                <div class="opt-section">
+                  <div class="opt-grid">
+
+                    <div id="wrapTemp">
+                      <div class="opt-head"><strong>Pilihan Tersedia</strong><span>Wajib, pilih 1</span></div>
+                      <div class="opt-row" id="optTemp">
+                        <button type="button" class="pill" data-opt="temp" data-val="ICED">🧊 Iced</button>
+                        <button type="button" class="pill" data-opt="temp" data-val="HOT">☕ Hot</button>
+                      </div>
+                    </div>
+
+                    <div id="wrapSweet">
+                      <div class="opt-head"><strong>Sweetness</strong><span>Wajib, pilih 1</span></div>
+                      <div class="opt-row" id="optSweet">
+                        <button type="button" class="pill" data-opt="sweet" data-val="NORMAL">Normal Sweet</button>
+                        <button type="button" class="pill" data-opt="sweet" data-val="LESS">Less Sweet</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="detail-bottom">
+                  <button id="detailAdd" class="detail-cta" type="button">
+                    <span>Tambah</span>
+                    <span class="mut">—</span>
+                    <span id="detailAddPrice">Rp 0</span>
+                  </button>
+                </div>
+
+              </div><!-- /detail-card -->
+            </div><!-- /.gf-modal__body -->
+
+          </div><!-- /#screenDetail -->
+        </div><!-- /.gf-modal__card -->
+      </div><!-- /#detailModal -->
+
+      <!-- MODAL PILIH PROMO BELI 2 LEBIH HEMAT -->
+      <div id="b1g1Modal" class="gf-modal b1g1-modal" aria-hidden="true">
+        <div class="gf-modal__overlay" data-close-b1g1="1"></div>
+
+        <div class="gf-modal__card" role="dialog" aria-modal="true" aria-labelledby="b1g1Title">
+          <div class="detail-header">
+            <div class="detail-title-wrap">
+              <strong id="b1g1Title">Promo Beli 2 Lebih Hemat</strong>
+              <span>beli 2 lebih hemat, cocok buat ngopi berdua atau sekalian stok minuman favorit kamu.</span>
+            </div>
+
+            <button id="b1g1Close" class="detail-x" type="button" aria-label="Tutup">✕</button>
+          </div>
+
+          <div class="gf-modal__body b1g1-body">
+            <input id="b1g1Search" class="search b1g1-search" type="search" placeholder="Cari menu promo hemat..." />
+            <div id="b1g1List" class="b1g1-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: KERANJANG -->
+      <div id="screenSummary" class="gf-screen">
+        <div class="cart-header">
+          <button id="summaryBack" class="cart-back" type="button" aria-label="Kembali">
+            <svg width="16" height="16" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="cart-header-title">
+            <strong>Keranjang</strong>
+            <span>Review pesananmu sebelum checkout</span>
+          </div>
+        </div>
+
+        <aside class="cart" id="cart">
+          <div class="cart-section">
+            <div class="cart-title-label">Item dalam keranjang</div>
+            <div id="cartList"></div>
+
+            <!-- rekap total pcs -->
+            <div id="cartTotalPcs" style="margin-top:8px;font-size:12px;color:var(--muted)">
+              Total Produk: 0 Pcs
+            </div>
+          </div>
+
+          <div class="cart-section" id="cartAddMore" hidden>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;">
+    <div>
+      <div><strong>TAMBAH MENU</strong></div>
+      <div style="font-size:11px;color:var(--muted)">Tambah menu lain?</div>
+    </div>
+    <button type="button" class="btn-link" id="btnBackToMenu">+ Tambah</button>
+  </div>
+</div>
+<div class="summary-card" id="summaryCard" hidden>
+            <h4>Ringkasan pembayaran</h4>
+            <div class="summary-row">
+              <span>Harga</span>
+              <span>
+                <span class="old" id="rawPriceOld">Rp 0</span>
+                <span id="rawPrice">Rp 0</span>
+              </span>
+            </div>
+<div class="summary-row">
+            <span id="feeLabel">Biaya admin</span>
+            <span id="fee">Rp 0</span>
+            </div>
+            
+            <div class="summary-row" id="totalBelanjaRow">
+            <span id="totalBelanjaLabel">Total Belanja</span>
+            <span id="totalBelanja">Rp 0</span>
+            </div>
+ 
+            <div class="summary-row summary-saving" id="savingRow">
+              <div class="saving-label">
+                <span class="saving-icon">%</span>
+                <span>Kamu Hemat Sebesar</span>
+              </div>
+              <span id="saving" class="saving-amount">Rp 0</span>
+            </div>
+
+            <div class="summary-row summary-total">
+              <span>Total pembayaran</span>
+              <span id="total">Rp 0</span>
+            </div>
+
+            <form id="buyerForm" class="form">
+              <input type="text" name="website" id="hpWebsite" tabindex="-1" autocomplete="off"
+                     style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" aria-hidden="true">
+              <input type="hidden" name="ts" id="ts">
+              <input type="hidden" name="nonce" id="nonce">
+
+              <input id="buyer" name="buyer" type="text" required placeholder="Nama pemesan (WAJIB)">
+              <input id="pickup" name="pickup" type="text" required placeholder="Lokasi outlet pickup (WAJIB)">
+              <p class="hint">Setelah checkout, data tersimpan & kamu diarahkan ke WhatsApp admin untuk konfirmasi & pembayaran.</p>
+              <button type="submit" class="btn-primary">Pesan Sekarang</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+<footer class="footer">
+  © <span id="footerYear"></span>
+  <span id="footerStoreName">Broy Apps</span>
+  by <a id="footerPJW" href="https://wa.me/6285163042710/" target="_blank" rel="noopener">broyapps</a>
+</footer>
+
+  </div>
+
+  <!-- BAR BAWAH -->
+  <button id="fabCart" class="fab-cart" aria-label="Buka keranjang">
+    <span id="fabBack" class="fab-back" aria-label="Kembali">
+      <svg viewBox="0 0 24 24" width="20" height="16" aria-hidden="true">
+        <path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+
+    <div class="fab-left">
+      <div class="fab-line1"><span id="fabCount">0</span> item dalam keranjang</div>
+      <div class="fab-line2" id="fabLabel">Lihat keranjang</div>
+    </div>
+
+    <div class="fab-right">
+      <span class="fab-total" id="fabTotal">Rp 0</span>
+      <span class="fab-icon">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M6 6h15l-1.5 9h-12z" fill="currentColor" />
+          <circle cx="9" cy="20" r="2" fill="currentColor"/>
+          <circle cx="17" cy="20" r="2" fill="currentColor"/>
+        </svg>
+      </span>
+    </div>
+  </button>
+
+  <!-- MODAL KATA KASAR -->
+  <div id="badWordsModal" class="modal-block">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="badWordsTitle">
+      <h3 id="badWordsTitle">Konten tidak pantas terdeteksi!</h3>
+      <p>Isi teks pada form mengandung kata/kalimat kasar atau SARA. Pengiriman diblokir.</p>
+      <button id="badWordsClose" class="btn-primary" type="button">Saya mengerti</button>
+    </div>
+  </div>
+
+  <!-- MODAL TUTORIAL (FIXED IDs + CLOSE OVERLAY) -->
+  <div id="tutorialModal" class="modal-block" style="z-index:3500" aria-hidden="true">
+    <!-- overlay klik tutup -->
+    <div class="modal-overlay" data-close="1"></div>
+
+    <div class="modal-card tut-card" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+      <div class="tut-head">
+        <div>
+          <h3 id="tutorialTitle" class="tut-title">Tutorial Pemesanan</h3>
+          <p id="tutorialSubtitle" class="tut-head">Ikuti langkah berikut sebelum checkout di WhatsApp.</p>
+        </div>
+        <button id="tutorialCloseX" class="tut-x" type="button" aria-label="Tutup" data-close="1">✕</button>
+      </div>
+<ol id="tutorialList" class="tut-list"><li><b>Pilih Outlet</b>: Cari dan pilih outlet Tomoro yang buka terlebih dahulu.
+</li><li><b>Pilih Produk</b>: Klik tambah pada produk untuk memasukkan ke keranjang.
+</li><li><b>Cek Keranjang</b>: Tekan bar bawah untuk melihat pesanan.
+</li><li><b>Isi Data</b>: Masukkan nama pemesan. Outlet sudah otomatis terisi dari pilihan awal.
+</li><li><b>Proses Order</b>: Klik Pesan Sekarang, lalu lanjutkan konfirmasi lewat WhatsApp admin.</li></ol>
+
+      <button id="tutorialOk" class="tut-ok" type="button">Saya mengerti</button>
+    </div>
+  </div>
+
+  <!-- Clean Modal (License / Error) -->
+  <div id="sgpModal" class="sgp-modal" aria-hidden="true">
+    <div class="sgp-modal__overlay" data-close="1"></div>
+
+    <div class="sgp-modal__card" role="dialog" aria-modal="true" aria-labelledby="sgpModalTitle">
+      <div class="sgp-modal__head">
+        <div class="sgp-modal__icon" id="sgpModalIcon" aria-hidden="true"></div>
+        <div>
+          <div id="sgpModalTitle" class="sgp-modal__title">Informasi</div>
+          <div class="sgp-modal__sub">Broy Apps</div>
+        </div>
+        <button class="sgp-modal__x" type="button" aria-label="Tutup" data-close="1">✕</button>
+      </div>
+
+      <div id="sgpModalMsg" class="sgp-modal__msg">...</div>
+
+      <div class="sgp-modal__actions">
+        <a id="sgpModalPrimaryLink" class="sgp-btn sgp-btn--primary" href="#" target="_blank" rel="noopener" style="display:none">
+          Hubungi Admin
+        </a>
+        <button class="sgp-btn sgp-btn--ghost" type="button" data-close="1">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV BURGER -->
+<div id="brandBurgerNav" class="brand-burger-nav" aria-hidden="true">
+  <div class="brand-burger-nav__bar">
+    <a href="https://broyapps.com/tomoro" class="brand-burger-nav__logo" aria-label="Tomoro Coffee">
+      <img src="./img/tomoro-logo.png" alt="Tomoro Coffee">
+      <span>Tomoro Coffee</span>
+    </a>
+
+    <button
+      id="brandBurgerToggle"
+      class="brand-burger-nav__toggle"
+      type="button"
+      aria-label="Buka menu brand"
+      aria-expanded="false"
+      aria-controls="brandBurgerDropdown"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+
+  <div id="brandBurgerDropdown" class="brand-burger-nav__dropdown">
+    <a href="https://broyapps.com/kopken" class="brand-burger-nav__item">Kopken</a>
+    <a href="https://broyapps.com/fore" class="brand-burger-nav__item">Fore Coffee</a>
+    <a href="https://broyapps.com/starbucks" class="brand-burger-nav__item">Starbucks</a>
+    <a href="https://broyapps.com/deals" class="brand-burger-nav__item">Promo Lainnya</a>
+  </div>
+</div>
+
+<script>
+  window.APP_CONFIG = {
+    adminWaNumber: "6285163042710",
+    adminFeePerCup: 1000,
+    apiDiscountRate: 0.5,
+    apiMarginPerItem: 2000,
+    apiProxyBase: "./api-proxy.php"
+  };
+</script>
+
+
+<!-- JS external -->
+<script src="./tomoro.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"d8d0aa8d6760415097984fcb26e1aa33","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9eaf87ee08694098',t:'MTc3NTk2ODU5Ng=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
